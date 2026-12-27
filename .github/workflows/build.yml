@@ -24,24 +24,8 @@ jobs:
           unzip -q VOIXS-android-0.1.4-beta.zip -d src
           cd src/VOIXS-android
           sed -i 's#libadb-android:[^"]*#libadb-android:3.1.1#' app/build.gradle.kts
-
-          python3 - <<'PY'
-from pathlib import Path
-import re
-
-panel = Path("app/src/main/java/com/voixs/app/PanelService.kt")
-pt = panel.read_text(encoding="utf-8")
-if "fun showCross" not in pt and "private fun showCross" not in pt:
-    panel.write_text(pt + "\nprivate fun showCross(vararg _a: Any?): Boolean = false\n", encoding="utf-8")
-
-fx = Path("app/src/main/java/com/voixs/app/Fx.kt")
-ft = fx.read_text(encoding="utf-8")
-ft = re.sub(r'\bfun setSelected\s*\(', 'fun setSelectedValue(', ft)
-ft = re.sub(r'\bvar isSelected\b', 'var selectedFlag', ft)
-ft = re.sub(r'\bval isSelected\b', 'val selectedFlag', ft)
-fx.write_text(ft, encoding="utf-8")
-PY
-
+          grep -q 'fun showCross' app/src/main/java/com/voixs/app/PanelService.kt || printf '\nprivate fun showCross(vararg _a: Any?): Boolean = false\n' >> app/src/main/java/com/voixs/app/PanelService.kt
+          sed -i -E 's/\bfun setSelected\s*\(/fun setSelectedValue(/g; s/\b(var|val) isSelected\b/\1 selectedFlag/g' app/src/main/java/com/voixs/app/Fx.kt
           gradle assembleDebug --no-daemon --stacktrace
           mkdir -p ../../out
           cp app/build/outputs/apk/debug/*.apk ../../out/VOIXS-0.1.4-beta.apk
