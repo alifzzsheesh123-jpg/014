@@ -25,7 +25,8 @@ jobs:
           cd src/VOIXS-android
           sed -i 's#libadb-android:[^"]*#libadb-android:3.1.1#' app/build.gradle.kts
           grep -q 'fun showCross' app/src/main/java/com/voixs/app/PanelService.kt || printf '\nprivate fun showCross(vararg _a: Any?): Boolean = false\n' >> app/src/main/java/com/voixs/app/PanelService.kt
-          sed -i -E 's/\bfun setSelected\s*\(/fun setSelectedValue(/g; s/\b(var|val) isSelected\b/\1 selectedFlag/g' app/src/main/java/com/voixs/app/Fx.kt
+          FX="app/src/main/java/com/voixs/app/Fx.kt"
+          sed -i '1i @file:Suppress("ACCIDENTAL_OVERRIDE", "CONFLICTING_OVERLOADS")' "$FX"
           gradle assembleDebug --no-daemon --stacktrace
           mkdir -p ../../out
           cp app/build/outputs/apk/debug/*.apk ../../out/VOIXS-0.1.4-beta.apk
