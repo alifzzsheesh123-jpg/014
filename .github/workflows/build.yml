@@ -24,7 +24,24 @@ jobs:
           unzip -q VOIXS-android-0.1.4-beta.zip -d src
           cd src/VOIXS-android
           sed -i 's#libadb-android:[^"]*#libadb-android:3.1.1#' app/build.gradle.kts
-          python3 -c 'import pathlib, re; p=pathlib.Path("app/src/main/java/com/voixs/app/PanelService.kt"); t=p.read_text(encoding="utf-8"); p.write_text(t + ("\nprivate fun showCross(vararg _a: Any?): Boolean = false\n" if "fun showCross" not in t and "private fun showCross" not in t else ""), encoding="utf-8"); f=pathlib.Path("app/src/main/java/com/voixs/app/Fx.kt"); f.write_text(re.sub(r"\bfun setSelected\(", "fun setSelectedCompat(", f.read_text(encoding="utf-8")), encoding="utf-8")'
+
+          python3 - <<'PY'
+from pathlib import Path
+import re
+
+panel = Path("app/src/main/java/com/voixs/app/PanelService.kt")
+pt = panel.read_text(encoding="utf-8")
+if "fun showCross" not in pt and "private fun showCross" not in pt:
+    panel.write_text(pt + "\nprivate fun showCross(vararg _a: Any?): Boolean = false\n", encoding="utf-8")
+
+fx = Path("app/src/main/java/com/voixs/app/Fx.kt")
+ft = fx.read_text(encoding="utf-8")
+ft = re.sub(r'\bfun setSelected\s*\(', 'fun setSelectedValue(', ft)
+ft = re.sub(r'\bvar isSelected\b', 'var selectedFlag', ft)
+ft = re.sub(r'\bval isSelected\b', 'val selectedFlag', ft)
+fx.write_text(ft, encoding="utf-8")
+PY
+
           gradle assembleDebug --no-daemon --stacktrace
           mkdir -p ../../out
           cp app/build/outputs/apk/debug/*.apk ../../out/VOIXS-0.1.4-beta.apk
